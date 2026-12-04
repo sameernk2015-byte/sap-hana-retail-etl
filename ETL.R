@@ -162,10 +162,7 @@ bq1 <- fact |>
             .groups = "drop") |>
   arrange(CAL_YEAR, CAL_MONTH, REGION)
 head(bq1, 12)
-library(readr)
-library(dplyr)
-library(stringr)
-library(lubridate)
+
 cat("Rows in source file:", nrow(raw), "\n")
 cat("Rejected rows:", sum(bad), "\n")
 cat("Rows after cleaning:", nrow(df), "\n")
@@ -178,3 +175,23 @@ cat("Products with conflicting names:",
 print(head(bq1, 12))                             # BQ1 result
 list.files("output")                             # the five CSV files
 
+COLUMNS <- list(
+  DIM_DATE = c("DATE_KEY", "FULL_DATE", "CAL_DAY", "CAL_MONTH", "MONTH_NAME",
+               "CAL_QUARTER", "CAL_YEAR", "WEEK_OF_YEAR", "IS_WEEKEND"),
+  DIM_CUSTOMER = c("CUSTOMER_KEY", "CUSTOMER_ID", "CUSTOMER_NAME", "SEGMENT",
+                   "EMAIL", "CITY", "STATE_PROVINCE", "COUNTRY",
+                   "VALID_FROM", "VALID_TO", "IS_CURRENT"),
+  DIM_PRODUCT = c("PRODUCT_KEY", "PRODUCT_ID", "PRODUCT_NAME", "CATEGORY",
+                  "SUB_CATEGORY", "UNIT_LIST_PRICE"),
+  DIM_STORE = c("STORE_KEY", "STORE_ID", "STORE_NAME", "CITY",
+                "STATE_PROVINCE", "REGION", "COUNTRY", "STORE_TYPE"),
+  FACT_SALES = c("ORDER_ID", "ORDER_LINE_NO", "DATE_KEY", "CUSTOMER_KEY",
+                 "PRODUCT_KEY", "STORE_KEY", "SHIP_MODE", "QUANTITY",
+                 "DISCOUNT_PCT", "SALES_AMOUNT", "COST_AMOUNT",
+                 "PROFIT_AMOUNT"))
+
+dir.create("output", showWarnings = FALSE)
+for (t in names(frames)) {
+  write_csv(frames[[t]][COLUMNS[[t]]], file.path("output", paste0(t, ".csv")), na = "")
+}
+sapply(list.files("output", full.names = TRUE), function(f) ncol(read_csv(f, show_col_types = FALSE)))
